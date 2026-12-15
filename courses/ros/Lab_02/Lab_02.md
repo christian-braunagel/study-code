@@ -371,3 +371,7 @@ ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.5}, angula
 
 At this stage, the distance sensor only measures
 
+### Documentation
+- Provide your workspace in a zipped archive. Include the modified `distance_sensor.py` and `robot_simulator.py` files.
+
+- Include screenshots of the distance measurements while the robot is stationary and while it approaches obstacle A.
