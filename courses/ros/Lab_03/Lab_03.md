@@ -1,3 +1,80 @@
+
+
+## 1. Introduction to RViz2
+
+RViz2 (ROS Visualization) is a 3D visualization tool for ROS 2. It allows you to visualize robot models, sensor data, coordinate frames, robot poses, trajectories, and other information published by ROS 2 nodes.
+
+Unlike a simulator, RViz2 does not simulate the physical behaviour of a robot. Instead, it visualizes data provided by the ROS 2 application.
+
+### 1.1 Start RViz2
+
+Open a new terminal and start RViz2 using the following command:
+
+```bash
+ros2 run rviz2 rviz2
+```
+
+The RViz2 graphical user interface should open, initially displaying an empty 3D environment with a grid.
+
+### 1.2 Troubleshooting: WSL graphics compatibility
+
+When running ROS 2 under Windows Subsystem for Linux (WSL), RViz2 may fail to initialize its rendering window due to compatibility issues between Qt, OpenGL, and the WSL graphics environment.
+
+A typical error message is:
+
+```text
+RenderingAPIException: Invalid parentWindowHandle (wrong server or screen)
+```
+
+If you encounter this error, start RViz2 using the following command instead:
+
+```bash
+QT_QPA_PLATFORM=xcb QT_XCB_GL_INTEGRATION=xcb_glx ros2 run rviz2 rviz2
+```
+
+The two environment variables configure the graphics backend:
+
+- `QT_QPA_PLATFORM=xcb`: Forces Qt to use the X11 window system instead of Wayland.
+- `QT_XCB_GL_INTEGRATION=xcb_glx`: Forces Qt to use GLX for OpenGL integration.
+
+These settings apply only to the current command and do not permanently modify your system configuration.
+
+If you want to permanently solve this issue, add the environment variables to your `~/.bashrc` file.
+
+Open the file using:
+
+```bash
+nano ~/.bashrc
+```
+
+Add the following lines at the end of the file:
+
+```bash
+export QT_QPA_PLATFORM=xcb
+export QT_XCB_GL_INTEGRATION=xcb_glx
+```
+
+Save the file (`Ctrl + O`, followed by `Enter`) and close the editor (`Ctrl + X`).
+
+Reload the Bash configuration to apply the changes to your current terminal session:
+
+```bash
+source ~/.bashrc
+```
+
+From now on, the environment variables will be set automatically whenever you open a new Bash terminal. You can therefore start RViz2 using the standard command:
+
+```bash
+ros2 run rviz2 rviz2
+```
+
+**Note:** This configuration also affects other Qt-based applications started from your Bash terminal. Only apply this workaround if you encounter the described compatibility issue.
+
+**Note:** Messages such as `Stereo is NOT SUPPORTED` or a missing `persistent_settings` file during the first startup can generally be ignored, provided that RViz2 opens and renders correctly.
+
+
+
+
 ## 5. Implement a reset service — Intermediate
 
 Extend `robot_simulator.py` with a service server named `/reset_position` using `std_srvs/srv/Trigger`. Add `std_srvs` to `robot_simulation/package.xml`.
