@@ -12,7 +12,7 @@ All the following sections of this lab are based on the following levels of difi
 
 🔴 __Complex__: Quite a difficult or lengthy coding task that requires you to use the acquired knowledge of the previous tasks in a broader context or project. Such tasks might take up to a few hours to solve them.
 
-## 🟡 Section I
+## 🟢 Section I
 
 Write a short program following these steps:
 1. Creates a string with the content: "Curly bird catches the worm".

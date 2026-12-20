@@ -8,7 +8,7 @@ All the following sections of this lab are based on the following levels of difi
 
 🔴 __Complex__: Quite a difficult or lengthy coding task that requires you to use the acquired knowledge of the previous tasks in a broader context or project. Such tasks might take up to a few hours to solve them.
 
-## 🟡 Section I
+## 🟢 Section I: Basic Dynamic Memory Allocation
 
 ### Exercise Goals:
 - How to use dynamic memory allocation with malloc()
@@ -25,10 +25,12 @@ All the following sections of this lab are based on the following levels of difi
 6. Finally release the memory completely and end the program.
 7. Comment into the code what the two main differences between calloc and malloc are.
 
-## 🟡 Section II
+## 🟡 Section II: Guided Linked List Implementation
 
 ### Exercise Goals:
 - Understand how linked lists are implemented in C
+
+### Requirements:
 
 1. Create a struct type called Node (using typedef) that represents a Node of a linked list which can store a double value.
 2. Define a starting pointer for the linked list called head.
@@ -44,7 +46,7 @@ All the following sections of this lab are based on the following levels of difi
 9. What would you say is the more time-consuming way to insert a new value: when using an array or when using a linked list? Comment in the code.
 10. At the end, do not forget to free up your allocated memory.
 
-## 🔴 Section III
+## 🔴 Section III: Music Playlist Manager
 In this lab exercise, you will implement a simple music playlist manager using the C programming language.  
 The goal of this assignment is to practice working with:
 
