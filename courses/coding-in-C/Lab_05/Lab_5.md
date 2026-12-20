@@ -8,7 +8,7 @@ All the following sections of this lab are based on the following levels of difi
 
 🔴 __Complex__: Quite a difficult or lengthy coding task that requires you to use the acquired knowledge of the previous tasks in a broader context or project. Such tasks might take up to a few hours to solve them.
 
-## 🟢 Section I
+## 🟢 Section I: Pointers and Pointer-to-Pointer
 Given the following code:
 ```c
 #include <stdio.h>
@@ -41,27 +41,27 @@ int main(void) {
 - *pp
 - **pp
 
-## 🟡 Section II
+## 🟡 Section II: Command-Line Arguments
 
-Write a C program that:
+Write a C program called `args` that:
 
-1. Uses the following main signature:
+1. Uses the following main function signature:
 ```c
 int main(int argc, char **argv)
 ```
-2. Expects at least one command-line argument (excluding the program name).
+2. Expects at least one command-line argument in `argv` (excluding the program name).
 3. Iterates over all provided arguments by using
    - array indexing with [ ]
 
-   and in a second variant by using
+   and in a second version of the program by using
    - pointer dereferencing
 4. Prints for each argument:
    - its index
    - its address
    - the content
    - its length (number of characters, excluding the null terminator)
-5. Explain the relation between indexing (using []) and pointer dereferencing.
-6. Explain the relation between arrays and pointers.
+5. Write a short explanation into the source code of the relation between indexing (using []) and pointer dereferencing.
+6. Write a short explanation into the source code of the relation between arrays and pointers.
 
 
 ### Example Usage and Output:
@@ -71,13 +71,16 @@ Argument 0 at address "000001A174C03D00" has content: C:\Users\Braunagel\Project
 Argument 1 at address "000001A174BFD990" has content: hello (length: 5)
 Argument 2 at address "000001A174BFAE00" has content: world (length: 5)
 ```
+__Explanation of the usage and output__: The program is called args.exe and is called with two arguments in the example: "hello" and "world".
+
+The program then prints the index, address, content, and length of each argument.
 
 ### Constraints
 - Do not modify the contents of argv
 - Do not use global variables
 - Use standard C library functions only
 
-## 🔴 Section III
+## 🔴 Section III: 1D Particle Simulation with Pointers
 
 ### Introduction
 In this exercise, you will simulate a simple 1D particle system using pointers in C.  
@@ -93,18 +96,20 @@ You will practice:
 
 1. Create an integer array initialized with zeros.
 2. Place **three particles** at positions 2, 4, and 6 (set array values to 1 at these indices).
-Note: If you place the particles with an odd distance, they will never collide.
+
+__Note__: If you place the particles with an odd distance, they will never collide.
+
 3. Create a pointer pointing to the first element of the array.
-4. Create a **temporary array** and a pointer to it to help you create and store the next state of the simulation.
-5. Simulate in **discrete time steps**. For each step:
+4. Create a **temporary array** and a **temporary pointer** to it to help you create and store the next state of the simulation.
+5. Simulate in **discrete time steps** by using a loop in which each iteration represents a time step. For each step:
    - Print the current field (1 for particle, 0 for empty).
    - Move each particle randomly to the left or right by one cell.
    - Ensure particles **do not move out of bounds** but stay at the edge of the field.
-   - If multiple particles move into the same cell, remove them (set cell to 0). This is called a collision.
+   - If multiple particles move into the same cell, remove both of them (set cell to 0). This is called a collision and should be printed on the terminal (see example below).
 6. Do **not** use structs
 7. Use `<stdlib.h>` and `<time.h>` for random number generation.
 
-### Example
+### Example Output:
 
 Time 0: 0 0 1 0 1 0 1 0 0 0 
 
