@@ -374,23 +374,7 @@ Header files must **not** contain:
 
 ---
 
-### 13.3 Include Guards
-
-Every header file must use include guards to prevent multiple inclusion.
-
-```c
-#ifndef CALCULATOR_H
-#define CALCULATOR_H
-
-int add(int a, int b);
-int subtract(int a, int b);
-
-#endif /* CALCULATOR_H */
-```
-
----
-
-### 13.4 Source Files (`.c`)
+### 13.3 Source Files (`.c`)
 
 Source files:
 - include their own header file
@@ -407,26 +391,19 @@ int add(int a, int b)
 
 ---
 
-### 13.5 Visibility: `static`
+### 13.4 Include Guards
 
-- Use `static` for functions and variables that are **only used inside one file**
-- This prevents accidental usage from other modules
+Every header file must use include guards to prevent multiple inclusion.
 
 ```c
-static int helper_function(int value)
-{
-    return value * 2;
-}
+#ifndef CALCULATOR_H
+#define CALCULATOR_H
+
+int add(int a, int b);
+int subtract(int a, int b);
+
+#endif /* CALCULATOR_H */
 ```
-
----
-
-### 13.6 Why Modularization Matters
-
-- Easier testing
-- Easier debugging
-- Clear separation of responsibilities
-- Better teamwork
 
 ---
 
