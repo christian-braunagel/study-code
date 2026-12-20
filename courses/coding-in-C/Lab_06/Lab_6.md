@@ -22,7 +22,7 @@ All the following sections of this lab are based on the following levels of difi
 
 🔴 __Complex__: Quite a difficult or lengthy coding task that requires you to use the acquired knowledge of the previous tasks in a broader context or project. Such tasks might take up to a few hours to solve them.
 
-## 🟡 Section I
+## 🟡 Section I: Using File I/O Functions
 Write one or more small programs for the following functions
 to read or write data from/into a text-file.
 - fgetc()
@@ -32,13 +32,15 @@ to read or write data from/into a text-file.
 - fputs()
 - fprintf()
 
-For the reading functions:
-Create a text-file (.txt) by yourself and put it into the folder of the C-file or use one of the txt-files of section II.
+**For the reading functions:**
 
-What happens when you move the file you are reading into another folder?
-What do you need to adjust to solve the issue?
+Create a text-file (.txt) by yourself and put it into the folder of your C-file.
 
-## 🟢 Section II
+Explain and document:
+- What happens when you move the file you are reading into another folder?
+- What do you need to adjust to solve the issue?
+
+## 🟢 Section II: Working with Structs
 Create a struct named Car with three fields: fuel_level and max_fuel_level (float) and model (char array).
 Write a function called refuel() that:
 - Takes a pointer to a Car struct.
@@ -46,7 +48,7 @@ Write a function called refuel() that:
 - increases the car's current fuel level if it does not exceed the max_fuel_level of the car.
 In main, initialize a car with a low fuel level, call the refuel function, and print the result.
 
-## 🔴 Section III
+## 🔴 Section III: Sensor Fusion
 
 ### Requirements
 
@@ -66,7 +68,7 @@ In main, initialize a car with a low fuel level, call the refuel function, and p
 
 #### Input Files
 
-Two measurement files are provided:
+Two measurement files are provided in the lab folder:
 
 - `sensor1.txt` : Sensor 1 measurements
 - `sensor2.txt` : Sensor 2 measurements
@@ -87,13 +89,16 @@ For each sensor, a threshold value is provided which determines if the probabili
 
 Implement the following in `main`:
 
+#### Part I:
 1. Read the two measurement files into `Sensor` structs.
 2. For each sensor, generate a **binary detection signal** based on its threshold:
    - 1 if `probability > threshold`  
    - 0 otherwise
+
+#### Part II:
 3. Determine **start and end times** for each detection interval per sensor.
 4. Determine **overlapping intervals** where both sensors detect the object simultaneously.
-5. Output all intervals in a clear textual format:
+5. Output all intervals in a clear textual format (e.g. see the example below):
    - Sensor 1 detections
    - Sensor 2 detections
    - Overlapping detections (fusion)
