@@ -1,6 +1,6 @@
 # Lab 2 — Develop a ROS 2 mobile robot application
 
-Extend the mobile robot application from the lecture into a working two-dimensional robot simulation. You will implement movement, obstacle measurements, a graphical operator interface, a reset service, custom interfaces, autonomous navigation and configurable control parameters.
+Extend the mobile robot application from the lecture into a working two-dimensional robot simulation.
 
 Complete the [ROS 2 Setup Guide](../setup_guide_ros2.md) and Lab 1 before starting. Use ROS 2 Lyrical, Ubuntu Bash and Python.
 
@@ -203,7 +203,7 @@ Perform the following tests:
 - What would happen if both velocities were simply reset to zero at the end of every `update_pose()` callback instead of implementing a watchdog? Discuss the implications of different publisher and simulation frequencies.
 
 
-## 4. Simulate obstacles and implement automatic stopping — Intermediate
+## 4. Simulate obstacles
 
 In this section, you will extend the mobile robot application with simulated obstacles and automatic stopping. Instead of generating random distance measurements, the distance sensor shall calculate the actual distance between the robot and predefined obstacles.
 
