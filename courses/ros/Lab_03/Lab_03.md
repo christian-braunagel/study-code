@@ -1,12 +1,111 @@
+# Lab 3 — Launch files and robot visualization
 
+Extend the mobile robot application from Lab 2 with automated startup and graphical visualization in RViz. You will visualize the robot pose, simulated obstacles and driven trajectory, and integrate the visualization into the launch configuration.
 
-## 1. Introduction to RViz2
+Complete the [ROS 2 Setup Guide](../setup_guide_ros2.md) and Lab 2 before starting. Continue working in `~/mobile_robot_ws`.
+
+In every section, document your answers in a Markdown file or other fitting format. Include screenshots, relevant code excerpts and observed test results when requested.
+
+Use the [ROS 2 Lyrical documentation](https://docs.ros.org/en/lyrical/) when needed.
+
+## 1. Reproduce the lecture demo
+
+The objective of this section is to bring your mobile robot application to the same state as the live demo. At the end, all three existing nodes shall start from a single launch file and the robot pose shall be visible in RViz.
+
+### 1.1 Verify the starting point
+
+Your workspace shall contain the following registered executables:
+
+| Package | Executable |
+| --- | --- |
+| `robot_simulation` | `robot_simulator` |
+| `robot_simulation` | `distance_sensor` |
+| `robot_control` | `robot_controller` |
+
+Build in a fresh terminal with only the ROS underlay sourced:
+
+```bash
+source /opt/ros/lyrical/setup.bash
+cd ~/mobile_robot_ws
+colcon build --symlink-install
+source install/setup.bash
+```
+
+In every new execution terminal, activate the overlay:
+
+```bash
+source ~/mobile_robot_ws/install/setup.bash
+```
+
+Document the command and the output that verifies the existence of the three executables.
+
+### 1.2 Create a launch file
+
+Create the directory `launch` within the `robot_simulation` package and add the following file:
+
+```text
+src/robot_simulation/launch/mobile_robot.launch.py
+```
+
+Import `LaunchDescription` from `launch` and `Node` from `launch_ros.actions`. Note that this `Node` represents a launch action, not the base class used to implement your Python nodes.
+
+Implement the predefined entry point `generate_launch_description()`. Return a `LaunchDescription` containing one `Node` action for each of the three executables. Use the package and executable names from Section 1.1, assign the corresponding node names and set `output='screen'`.
+
+Use the following fragment as a starting point:
+
+```python
+def generate_launch_description():
+    return LaunchDescription([
+        Node(
+            package='robot_simulation',
+            executable='robot_simulator',
+            name='robot_simulator',
+            output='screen',
+        ),
+        # Add the remaining nodes here.
+    ])
+```
+
+Extend the existing `robot_simulation/setup.py` with the following imports:
+
+```python
+import os
+from glob import glob
+```
+
+Add the following entry to the existing `data_files` list. Keep all existing entries.
+
+```python
+(os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
+```
+
+Add the following runtime dependencies to `robot_simulation/package.xml` if they are not already present:
+
+```xml
+<exec_depend>launch</exec_depend>
+<exec_depend>launch_ros</exec_depend>
+<exec_depend>ros2launch</exec_depend>
+<exec_depend>robot_control</exec_depend>
+```
+
+Rebuild and source the workspace, then start the application:
+
+```bash
+cd ~/mobile_robot_ws
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch robot_simulation mobile_robot.launch.py
+```
+
+Document the command and the output that verifies the launch process has started successfully. The three nodes should print their startup messages to the terminal.
+
+### 1.3 Start RViz and explore its user interface
 
 RViz2 (ROS Visualization) is a 3D visualization tool for ROS 2. It allows you to visualize robot models, sensor data, coordinate frames, robot poses, trajectories, and other information published by ROS 2 nodes.
 
 Unlike a simulator, RViz2 does not simulate the physical behaviour of a robot. Instead, it visualizes data provided by the ROS 2 application.
 
-### 1.1 Start RViz2
+### Start RViz2
 
 Open a new terminal and start RViz2 using the following command:
 
@@ -16,7 +115,7 @@ ros2 run rviz2 rviz2
 
 The RViz2 graphical user interface should open, initially displaying an empty 3D environment with a grid.
 
-### 1.2 Troubleshooting: WSL graphics compatibility
+### Troubleshooting: WSL graphics compatibility
 
 When running ROS 2 under Windows Subsystem for Linux (WSL), RViz2 may fail to initialize its rendering window due to compatibility issues between Qt, OpenGL, and the WSL graphics environment.
 
@@ -72,326 +171,209 @@ ros2 run rviz2 rviz2
 
 **Note:** Messages such as `Stereo is NOT SUPPORTED` or a missing `persistent_settings` file during the first startup can generally be ignored, provided that RViz2 opens and renders correctly.
 
+### Explore the RViz2 user interface
 
+Explore the Displays, Views, 3D View and Time panels. Enable and disable the Grid display, move the camera and select the TopDownOrtho view.
 
-
-## 5. Implement a reset service — Intermediate
-
-Extend `robot_simulator.py` with a service server named `/reset_position` using `std_srvs/srv/Trigger`. Add `std_srvs` to `robot_simulation/package.xml`.
-
-```python
-from std_srvs.srv import Trigger
-
-# Inside __init__:
-self.reset_service = self.create_service(
-    Trigger, '/reset_position', self.reset_callback)
-```
-
-Implement `reset_callback(self, request, response)`. Reset x, y, theta and both velocities to zero, invalidate the previous command timestamp, set `response.success` and `response.message`, and return `response`. The next timer tick shall publish the reset pose.
-
-Stop the controller before testing the reset, otherwise it will immediately command motion again. Move the robot using the CLI, stop the CLI publisher, wait for the watchdog and call:
+Start the mobile robot launch file again. Click Add in the Displays panel and inspect the available displays under By topic. Compare the supported message types with the current `/pose` message type:
 
 ```bash
-ros2 service call /reset_position std_srvs/srv/Trigger '{}'
+ros2 topic type /pose
+ros2 interface show geometry_msgs/msg/Pose
+ros2 interface show geometry_msgs/msg/PoseStamped
 ```
 
-Extend `robot_operator.py` with a service client and a Reset button or keyboard shortcut. Add `std_srvs` to its package dependencies. Use `create_client(Trigger, '/reset_position')` and `call_async(Trigger.Request())`. Check `service_is_ready()` before sending. Use a future completion callback to inspect the response and clear the displayed trajectory on success. Keep spinning while waiting; do not block the GUI.
+Explain why the existing `Pose` message cannot directly be visualized using the Pose display. Stop the launch process before modifying the nodes.
 
-```mermaid
-sequenceDiagram
-    participant O as robot_operator
-    participant S as robot_simulator
-    O->>S: /reset_position request
-    S->>S: Reset state and velocities
-    S-->>O: success, message
-    S-->>O: /pose (0,0,0)
+### 1.4 Adapt the robot pose message
+
+Modify `src/robot_simulation/robot_simulation/robot_simulator.py` (or the file registered as your simulator executable).
+
+Replace `Pose` with `PoseStamped` in the import, publisher and message creation. Keep the topic name `/pose` and the publication frequency of 10 Hz.
+
+A `PoseStamped` message contains a header and a nested `Pose`. Set the header timestamp to the current ROS time and the frame ID to `world`:
+
+```python
+pose_msg.header.stamp = self.get_clock().now().to_msg()
+pose_msg.header.frame_id = 'world'
 ```
+
+Adapt the position and orientation assignments to the nested structure, e.g. `pose_msg.pose.position.x`. Keep the planar position and quaternion conversion from Lab 2.
+
+Do not change the kinematic equations or watchdog.
+
+Modify `distance_sensor.py` accordingly: import `PoseStamped`, change the `/pose` subscription type and access the position using `msg.pose.position.x` and `msg.pose.position.y`. Preserve `_pose_received` and the existing distance calculation. Adapt any other `/pose` subscribers in your workspace as well.
+
+Rebuild and source, then launch the application. Inspect the header and nested pose using `ros2 topic echo /pose`. Verify that `/distance` still publishes approximately 10 measurements per second and initially reports 2.5 m.
+
+### 1.5 Visualize and verify the robot pose
+
+In RViz, set Displays → Global Options → Fixed Frame to `world`. Add a Pose display and set its Topic to `/pose`. Select Arrow or Axes as the shape.
+
+For controlled motion tests, ensure that only one node or CLI publisher sends commands to `/cmd_vel`. Inspect publishers using `ros2 topic info /cmd_vel --verbose`. If the controller publishes velocity commands, stop the full launch and start only the simulator and distance sensor in separate terminals for these tests.
+
+Publish the following command in another terminal:
+
+```bash
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.5}, angular: {z: 0.3}}'
+```
+
+Observe the circular movement. Stop the publisher with `Ctrl+C` and verify that the watchdog stops the robot.
 
 ### Documentation
 
-- Include before/after screenshots and the service response.
-- Explain why a service is appropriate instead of a topic for resetting the robot.
-- Explain why `call_async()` is useful for the operator.
+- Include screenshots of the running application node and the robot pose in RViz.
+- Explain the purpose of `generate_launch_description()`, `header.stamp` and `header.frame_id`.
+- Explain why the distance sensor subscription had to be adapted and verify that the distance measurements still work.
+- Explain how the quaternion changes during rotation in place.
 
-## 6. Define a custom navigation action — Advanced
+## 2. Visualize the simulated obstacles
 
-The navigation operation requires a target, progress feedback and a final result. Create a separate interface package. The existing Python packages remain `ament_python`; interface generation uses `ament_cmake`.
+In Lab 2, the obstacles existed only as mathematical objects inside the distance sensor. Extend the existing node to publish their geometry so that RViz can display the simulation environment.
 
-```bash
-cd ~/mobile_robot_ws/src
-ros2 pkg create robot_interfaces --build-type ament_cmake --license Apache-2.0
-mkdir -p robot_interfaces/action
-```
+| Obstacle | Centre x [m] | Centre y [m] | Radius [m] |
+| --- | ---: | ---: | ---: |
+| A | 3.0 | 0.0 | 0.5 |
+| B | 2.0 | 3.0 | 0.7 |
 
-Create `src/robot_interfaces/action/Navigate.action` with the following contract. The three sections describe the goal, result and feedback respectively.
-
-```text
-float64 target_x
-float64 target_y
----
-bool success
-string message
----
-float64 remaining_distance
-float64 current_x
-float64 current_y
-```
-
-Add the following to the generated `robot_interfaces/package.xml` (keep existing metadata and build type):
-
-```xml
-<buildtool_depend>rosidl_default_generators</buildtool_depend>
-<exec_depend>rosidl_default_runtime</exec_depend>
-<depend>action_msgs</depend>
-<member_of_group>rosidl_interface_packages</member_of_group>
-```
-
-In `robot_interfaces/CMakeLists.txt`, before `ament_package()`, add:
-
-```cmake
-find_package(rosidl_default_generators REQUIRED)
-rosidl_generate_interfaces(${PROJECT_NAME}
-  "action/Navigate.action"
-)
-ament_export_dependencies(rosidl_default_runtime)
-```
-
-Add `<depend>robot_interfaces</depend>` to `robot_control/package.xml`. Rebuild from the workspace root in a fresh underlay-only terminal and source the overlay in execution terminals. Verify:
+### 2.1 Inspect the message types
 
 ```bash
-ros2 interface show robot_interfaces/action/Navigate
-python3 -c 'from robot_interfaces.action import Navigate; print(Navigate.Goal())'
+ros2 interface show visualization_msgs/msg/Marker
+ros2 interface show visualization_msgs/msg/MarkerArray
 ```
+
+A `MarkerArray` contains a list of individual markers. Each marker defines a geometric object and its visual properties.
+
+### 2.2 Publish the obstacles
+
+Extend `DistanceSensor` with a publisher on `/obstacles` using `MarkerArray`. Add `visualization_msgs` as a dependency in `robot_simulation/package.xml`.
+
+Implement a method `publish_obstacles()` that creates a marker for each existing obstacle tuple. Do not duplicate the obstacle coordinates or radii in a separate data structure.
+
+Use the following marker properties:
+
+| Attribute | Required value or purpose |
+| --- | --- |
+| `header.frame_id` | `world` |
+| `header.stamp` | Current ROS time |
+| `ns` | `obstacles` |
+| `id` | Unique integer for each obstacle, stable across publications |
+| `type` | `Marker.CYLINDER` |
+| `action` | `Marker.ADD` |
+| `pose.position` | Obstacle centre; z = 0.1 m |
+| `pose.orientation.w` | 1.0 (identity rotation; other components zero) |
+| `scale.x`, `scale.y` | Obstacle diameter, not radius |
+| `scale.z` | 0.2 m |
+| `color` | Red, with alpha greater than zero; RGBA values between 0 and 1 |
+
+Append each marker to the `markers` list of the `MarkerArray` and publish the array. Call the method periodically, for example in the existing sensor timer before the early return for a missing pose. Static obstacle visualization must not depend on receiving a robot pose.
+
+### 2.3 Verify the visualization
+
+Rebuild, source and launch. Add a MarkerArray display in RViz and select `/obstacles`. Keep the Fixed Frame set to `world`.
+
+Verify that both obstacles are visible at the correct positions and have diameters of 1.0 m and 1.4 m. Move the robot and verify that the obstacles remain stationary. Close and reopen RViz while the application is running; the obstacles shall reappear after adding the display.
 
 ### Documentation
 
-- Explain the three sections of the action definition and why feedback is needed.
-- Include the interface inspection output.
-- Explain why the interface package uses a different build type from the Python nodes.
+- Include a screenshot showing the robot and both obstacles in the top-down view.
+- Explain why stable marker IDs are necessary and why the scale uses the diameter.
+- Explain why the obstacles remain stationary even when the robot moves.
 
-## 7. Implement autonomous navigation — Advanced
+## 3. Visualize the robot trajectory
 
-Extend `robot_controller.py` with an action server `/navigate` using `robot_interfaces/action/Navigate`. Subscribe to `/pose` and store the latest pose and reception time. Replace the automatic forward-driving behavior of Section 4: the controller must remain stationary when no navigation goal is active.
-
-### 7.1 Calculate movement commands
-
-For a goal `(gx, gy)`, calculate:
-
-```text
-dx = gx - x
-dy = gy - y
-remaining = hypot(dx, dy)
-desired_heading = atan2(dy, dx)
-heading_error = atan2(sin(desired_heading - theta), cos(desired_heading - theta))
-```
-
-Use a simple rotate-then-drive controller. If the heading error exceeds 0.15 rad, rotate in place with angular velocity proportional to the error, limited to +/-1.0 rad/s. Otherwise move forward at `min(0.5, remaining)` m/s and apply the same bounded angular correction. Stop when remaining distance is at most 0.1 m. Stop and abort the goal if pose or distance data is missing/stale (>0.5 s), or clearance is below 1.0 m. No path planning around obstacles is required.
-
-```mermaid
-flowchart TD
-    A[Active goal] --> B{Sensor and pose valid?}
-    B -->|No| X[Stop and abort]
-    B -->|Yes| C{Obstacle too close?}
-    C -->|Yes| X
-    C -->|No| D{Target reached?}
-    D -->|Yes| E[Stop and succeed]
-    D -->|No| F{Heading aligned?}
-    F -->|No| G[Rotate in place]
-    F -->|Yes| H[Drive and correct heading]
-    G --> I[Publish feedback]
-    H --> I
-    I --> A
-```
-
-### 7.2 Implement the action server
-
-Use the following API scaffolding inside your controller. Consult the Lyrical action tutorial for the callback signatures and executor setup.
-
-```python
-from rclpy.action import ActionServer, GoalResponse, CancelResponse
-from rclpy.callback_groups import ReentrantCallbackGroup
-from rclpy.executors import MultiThreadedExecutor
-from robot_interfaces.action import Navigate
-
-# Inside __init__:
-self.action_group = ReentrantCallbackGroup()
-self.action_server = ActionServer(
-    self, Navigate, '/navigate',
-    execute_callback=self.execute_callback,
-    goal_callback=self.goal_callback,
-    cancel_callback=self.cancel_callback,
-    callback_group=self.action_group)
-```
-
-- Accept only finite coordinates within the displayed area ([-6, 6] m on each axis). Reject a second goal while one is reserved or active. Protect the reservation and shared state with `threading.Lock` because callbacks can run concurrently.
-- Accept cancellation using `CancelResponse.ACCEPT`.
-- In `execute_callback(self, goal_handle)`, implement a loop at approximately 10 Hz. Read a consistent snapshot of pose and distance under the lock, then release the lock before calculating or sleeping. Check `goal_handle.is_cancel_requested` on every iteration. Publish feedback using `Navigate.Feedback()` and `goal_handle.publish_feedback(feedback)`.
-- Use `goal_handle.succeed()`, `goal_handle.abort()` or `goal_handle.canceled()` exactly once for the corresponding terminal state. Return a populated `Navigate.Result()` with `success` and `message`. Add a 60 s timeout. Always publish zero velocity on completion and release the goal reservation in cleanup. If the ROS context is already shut down, rely on the simulator watchdog rather than publishing to a destroyed context.
-- Remove or cancel the old control timer so that it cannot overwrite navigation commands. The action loop is now the sole source of controller velocity commands.
-- Use a `MultiThreadedExecutor(num_threads=3)` in `main()` instead of `rclpy.spin(node)`: add the node, spin the executor, and shut it down before destroying the node. Keep pose/distance subscriptions in the default callback group; the action server uses its separate reentrant group. Ensure the action loop checks `rclpy.ok()` so shutdown can terminate it. A short `time.sleep(0.1)` in the action execution thread is acceptable here, but never hold a lock while sleeping.
-
-Test with the operator in visualization-only mode. Reset between scenarios while no goal is active. Start all four nodes and send a goal:
-
-```bash
-ros2 action send_goal /navigate robot_interfaces/action/Navigate '{target_x: 0.0, target_y: 2.0}' --feedback
-```
-
-Test a blocked goal `(4.0, 0.0)` from the origin, an invalid goal `(10.0, 0.0)` and a second concurrent goal. Cancellation will be tested with the operator in Section 8. Do not reset the simulator during active navigation.
-
-### Documentation
-
-- Include the feedback and final result of a successful and an aborted goal, and screenshots of both trajectories.
-- Explain why the action needs an executor capable of processing subscriptions and cancellation while the execution callback is running.
-- Explain how you prevent simultaneous goals from commanding conflicting velocities.
-
-## 8. Implement the action client and parameters — Advanced
-
-### 8.1 Extend the operator
-
-Add an `ActionClient` to `robot_operator.py`:
-
-```python
-from rclpy.action import ActionClient
-from robot_interfaces.action import Navigate
-
-# Inside __init__:
-self.navigation_client = ActionClient(self, Navigate, '/navigate')
-```
-
-Allow the user to select a target by clicking inside the plot. Display it as a distinct marker. Add a Navigate button (or keyboard shortcut) that sends the selected target, and a Cancel button that cancels the active goal. Disable Navigate while a goal request or goal is active, and disable Reset until the action has finished. Manual velocity publication must remain disabled while the controller is running.
-
-Use `server_is_ready()`, `send_goal_async(goal, feedback_callback=...)`, the returned goal handle's `accepted` property, `get_result_async()` and `cancel_goal_async()`. Process the futures using completion callbacks while the GUI loop continues spinning. A cancellation request is not a final result; wait for the action result before enabling another goal. Show current coordinates, remaining distance and navigation state (idle, pending, navigating, canceling, succeeded, aborted or canceled) in the plot. Inspect the returned action status as well as the custom result.
-
-```text
-+--------------------------------------------------+
-| Mobile Robot Operator    State: NAVIGATING       |
-|  y                                               |
-|  ^         B (obstacle)                          |
-|  |          ( O )      X target                  |
-|  |       . . . . R -->                           |
-|  |    .                    ( O ) A               |
-|  +---S--------------------------------------> x  |
-| Position: (0.8, 1.2)    Remaining: 1.4 m          |
-| Clearance: 2.1 m                                 |
-| [ Navigate ]     [ Cancel ]      [ Reset ]       |
-+--------------------------------------------------+
-```
-
-This is a conceptual layout, not a required pixel-perfect design. Use Matplotlib widgets or equivalent controls. In terminal-only mode, use a grid and nonblocking input or separate command-line client invocations.
-
-### 8.2 Make the controller configurable
-
-Replace hardcoded control values in `robot_controller.py` with declared ROS parameters:
-
-| Parameter | Default | Valid range |
-| --- | ---: | --- |
-| `max_linear_speed` | 0.5 | (0, 1.0] m/s |
-| `max_angular_speed` | 1.0 | (0, 2.0] rad/s |
-| `obstacle_threshold` | 1.0 | [0.2, 2.0] m |
-| `goal_tolerance` | 0.1 | [0.05, 0.3] m |
-
-Use `declare_parameter()` and `get_parameter(name).value`. Read the current values during navigation, not just at startup. Register `add_on_set_parameters_callback()` and return `rcl_interfaces/msg/SetParametersResult` (Python import `from rcl_interfaces.msg import SetParametersResult`) to reject invalid values; add `rcl_interfaces` to the package dependencies. Check all proposed values before accepting the update.
-
-Test the following while the controller is running:
-
-```bash
-ros2 param set /robot_controller max_linear_speed 0.2
-ros2 param set /robot_controller max_linear_speed -1.0
-```
-
-### Documentation
-
-- Include a screenshot of the operator during navigation and after cancellation. Verify that the pose stops changing after cancellation.
-- Compare travel times for the same unobstructed goal with maximum speeds of 0.2 and 0.5 m/s.
-- Document the rejected parameter update and explain the benefit of runtime configuration.
-
-## 9. Integrate and verify the complete application — Integration
-
-Create `src/robot_control/launch/mobile_robot.launch.py` so that the complete application starts with one command. This is a new API; the following is a minimal pattern to extend:
-
-```python
-from launch import LaunchDescription
-from launch_ros.actions import Node
-
-
-def generate_launch_description():
-    return LaunchDescription([
-        Node(package='robot_simulation', executable='robot_simulator',
-             output='screen'),
-        # TODO: add distance_sensor, robot_controller and robot_operator
-    ])
-```
-
-Install the launch file by adding `('share/' + package_name + '/launch', ['launch/mobile_robot.launch.py'])` to the existing `data_files` list in `robot_control/setup.py`. Declare runtime dependencies on `launch`, `launch_ros` and `robot_simulation` in `robot_control/package.xml`. Rebuild and source the workspace. Stop all previously started nodes and run:
-
-```bash
-ros2 launch robot_control mobile_robot.launch.py
-```
-
-Your final source structure should contain at least the following (generated metadata and test directories are omitted for readability):
-
-```text
-mobile_robot_ws/src/
-├── robot_simulation/
-│   ├── package.xml
-│   ├── setup.py
-│   └── robot_simulation/
-│       ├── distance_sensor.py
-│       └── robot_simulator.py
-├── robot_control/
-│   ├── package.xml
-│   ├── setup.py
-│   ├── launch/mobile_robot.launch.py
-│   └── robot_control/
-│       ├── robot_controller.py
-│       └── robot_operator.py
-└── robot_interfaces/
-    ├── package.xml
-    ├── CMakeLists.txt
-    └── action/Navigate.action
-```
+Create a new node that records the driven trajectory independently of the simulator.
 
 ```mermaid
 flowchart LR
-    subgraph SIM[robot_simulation]
-        S[robot_simulator]
-        D[distance_sensor]
-    end
-    subgraph CTRL[robot_control]
-        C[robot_controller]
-        O[robot_operator]
-    end
-    S --> P([/pose]) --> D
-    P --> C
-    P --> O
-    D --> R([/distance]) --> C
-    R --> O
-    C --> V([/cmd_vel]) --> S
-    O <-->|/navigate action| C
-    O <-->|/reset_position service| S
+    S[robot_simulator] -->|PoseStamped| P([/pose])
+    P --> T[trajectory_tracker]
+    T -->|Path| R([/robot_path])
+    R --> V[RViz]
 ```
 
-The diagram is a logical communication overview; `rqt_graph` primarily shows topics and may not display service/action relationships in this form.
+### 3.1 Implement the trajectory tracker
 
-Run the following acceptance tests. Reset between tests with no active goal. Record actual results, not just expected results.
+Create `src/robot_simulation/robot_simulation/trajectory_tracker.py` and implement a `TrajectoryTracker` class derived from `Node`. Use the initialization and shutdown pattern from Lab 2.
 
-| Test | Procedure | Expected result |
-| --- | --- | --- |
-| T1 | Start via launch | Four nodes start; robot stationary at origin |
-| T2 | Navigate to (0, 2) | Robot rotates, moves and succeeds within tolerance |
-| T3 | Navigate to (4, 0) | Robot stops before obstacle A; goal aborts |
-| T4 | Navigate to (-4, 0), cancel while moving | Canceled result; robot stops |
-| T5 | Reset after a completed goal | Pose returns to origin; trajectory cleared |
-| T6 | Send goal (10, 0) | Goal rejected |
-| T7 | Send second goal during active navigation | Second goal rejected |
-| T8 | Stop sensor during navigation (run nodes separately for this test) | Stale-data stop and aborted goal |
-| T9 | Set invalid speed parameter | Update rejected; previous value retained |
-| T10 | Stop controller while moving (run nodes separately) | Simulator watchdog stops robot |
+Inspect the message definition:
+
+```bash
+ros2 interface show nav_msgs/msg/Path
+```
+
+- Subscribe to `/pose` using `PoseStamped`.
+- Create a publisher on `/robot_path` using `Path`.
+- Store received poses in a list, in chronological order.
+- Limit the list to the most recent 500 poses by removing the oldest entries when necessary.
+- In the subscription callback, create a `Path` message, set its header to the incoming pose header and assign the stored poses to its `poses` field. Publish the message.
+- Ensure that all stored poses are expressed in `world`. Do not merely relabel poses from other coordinate frames.
+
+Add `nav_msgs` to `package.xml`, register the executable in `setup.py` and add a corresponding Node action to `mobile_robot.launch.py`.
+
+### 3.2 Verify the trajectory
+
+Rebuild, source and launch. Add a Path display in RViz and select `/robot_path`. Choose a colour that differs from the obstacle markers.
+
+Drive the robot along a straight line and then along a circular path. Use the single-command-publisher procedure from Section 1.5; if necessary, start the trajectory tracker separately together with the simulator and sensor.
+
+Verify that the path follows the robot's movement, remains visible when the robot stops and contains no more than 500 poses. At 10 Hz this corresponds to approximately 50 seconds of pose history. Restart the tracker and verify that the old trajectory is cleared.
 
 ### Documentation
 
-- Include the completed acceptance test table with pass/fail, actual results and evidence.
-- Include a screenshot of the final operator interface and the active topic graph in `rqt_graph`.
-- Explain how the separation between simulation and control would help replace the simulator with real hardware.
-- Submit the source packages (including metadata and launch files) and your documentation. Do not submit generated `build/`, `install/` or `log/` directories.
+- Include a screenshot of the robot, obstacles and driven trajectory.
+- Explain why a separate node is useful and why limiting the history is necessary.
+- Explain the difference between `PoseStamped` and `Path`.
 
+## 4. Automate the startup of RViz — Integration
+
+The complete application, including its configured visualization, shall be started using a single command.
+
+### 4.1 Save the RViz configuration
+
+Configure the Grid, Pose, MarkerArray and Path displays and select a suitable top-down view. Use `world` as the Fixed Frame.
+
+Create a `config` directory in the `robot_simulation` package. In RViz, use File → Save Config As to save the configuration to:
+
+```text
+src/robot_simulation/config/mobile_robot.rviz
+```
+
+This file stores the display configuration; it is not the RViz `persistent_settings` file.
+
+### 4.2 Extend the package and launch file
+
+Add an entry to the existing `data_files` list in `setup.py` to install the `.rviz` file into `share/robot_simulation/config`. Add runtime dependencies on `rviz2` and `ament_index_python` to `package.xml`.
+
+In the launch file, import `get_package_share_directory` from `ament_index_python.packages` and use `os.path.join()` to construct the path to the installed configuration file. Do not use an absolute path to your personal home directory.
+
+Add the following Node action to the launch description:
+
+```python
+Node(
+    package='rviz2',
+    executable='rviz2',
+    name='rviz2',
+    arguments=['-d', rviz_config_path],
+    output='screen',
+),
+```
+
+If you require the WSL compatibility settings, ensure they are active in the shell from which you start the launch file.
+
+### 4.3 Integration test
+
+Close RViz and stop all manually started nodes. Rebuild and source the workspace, then execute:
+
+```bash
+ros2 launch robot_simulation mobile_robot.launch.py
+```
+
+Verify that the four application nodes and RViz start, all displays are configured automatically, and the robot pose, obstacles and path are visible. Verify that `/distance` still works. Stop the launch process and verify that all launched processes terminate.
+
+### Documentation
+
+- Include a screenshot of the complete visualization and the final `rqt_graph`.
+- Explain why the configuration file must be installed and why the package share directory is used.
+- Provide your workspace as a zipped archive containing the `src` directory, including launch and RViz configuration files. Exclude generated `build`, `install` and `log` directories.
