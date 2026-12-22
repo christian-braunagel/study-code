@@ -6,14 +6,7 @@ Complete the [ROS 2 Setup Guide](../setup_guide_ros2.md) and Lab 1 before starti
 
 Continue working in `~/mobile_robot_ws`. The existing `distance_sensor` and `robot_controller` nodes from the lecture are your starting point. Implement the functionality yourself; the commands and code fragments below are scaffolding, not complete solutions. In every section, document your answers in a Markdown file or other fitting format. Include screenshots, relevant code excerpts and observed test results when requested.
 
-| Level | Sections | Outcome |
-| --- | --- | --- |
-| 1 — Basic | 1–3 | Moving robot with live visualization |
-| 2 — Intermediate | 4–5 | Simulated obstacles, closed-loop control and reset |
-| 3 — Advanced | 6–8 | Custom interfaces, autonomous navigation, action client and parameters |
-| 4 — Integration | 9 | Reproducible, working application |
-
-Complete Levels 1–4 in order. Sections 5–9 introduce Python APIs not yet implemented in the lecture; use the hints and the [ROS 2 Lyrical documentation](https://docs.ros.org/en/lyrical/) when needed.
+Use the [ROS 2 Lyrical documentation](https://docs.ros.org/en/lyrical/) when needed.
 
 ## 1. Verify the starting point — Basic
 
