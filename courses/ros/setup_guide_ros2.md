@@ -13,17 +13,18 @@ or under macOS/Linux:
 python3 --version
 ```
 **Important**: Make sure to check the box "Add Python to PATH" during the installation process or add it manually afterwards.
+
 2. Download and install [Visual Studio Code](https://code.visualstudio.com/download).
 3. Verify the successful installation by opening VS Code e.g. by typing `code` in the terminal.
 4. Open the Extensions view of Visual Studio Code by pressing `Ctrl + Shift + X` and search for Python. Install the [Python extension](https://marketplace.visualstudio.com/items?itemName=ms-python.python) in Visual Studio Code.
-5. Verify the successful installation by creating or opening a Python file in VS Code (e.g. helloWorld.py from the Lab_01 solution folder) and run it by either of these option:
-- Press `Ctrl + F5` or use the menu `Run > Run Without Debugging`.
-- Press the green play button in the upper right corner of VS Code.
-- Run the file in the terminal with the command:
+5. Verify the successful installation by creating or opening a Python file in VS Code and run it by either of these option:
+  - Press `Ctrl + F5` or use the menu `Run > Run Without Debugging`.
+  - Press the green play button in the upper right corner of VS Code.
+  - Run the file in the terminal with the command:
 ``` bash
 python helloWorld.py
 ```
-- Install the extension wsl-vscode to use Visual Studio Code with WSL 2. [Official Visual Studio Code WSL extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl)
+6. Install the extension wsl-vscode to use Visual Studio Code with WSL 2. [Official Visual Studio Code WSL extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl)
 ## Setting up ROS 2
 
 This guide uses **ROS 2 Lyrical Luth**. Use the section for your operating system and verify your installation at the end. [Official ROS 2 Lyrical installation overview](https://docs.ros.org/en/lyrical/Get-Started/Installation.html)
