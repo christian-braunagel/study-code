@@ -17,17 +17,21 @@ All the following sections of this lab are based on the following levels of difi
 3. Navigate to the GitHub repository [study-code](https://github.com/christian-braunagel/study-code).
 4. Fork the GitHub repository.
 5. Use GitHub Codespaces to open the repository remotely by selecting `Code > Codespaces > New with options`.
-6. On the next page, open the Python configuration under `Dev container configuration` and create the codespace.
+6. On the next page, open the `Python` configuration under `Dev container configuration` and create the codespace.
 7. After the remote workspace opened, do some free exploration to get familiar with the setup.
 8. Create a first Python program (e.g. copy the file code or the file helloWorld.py from the subfolder [solution](https://github.com/christian-braunagel/study-code/blob/main/courses/coding-in-Python/Lab_1/solution/helloWorld.py)).
-9. Execute the program and verify that it runs successfully by executing
+9. Execute the program and verify that it runs successfully by one of the following options:
+  - Press `Ctrl + F5` or use the menu `Run > Run Without Debugging`.
+  - Press the **Run Python File** play button in the upper right corner of VS Code.
+  - Run the command in the terminal with:
 ``` bash
 python helloWorld.py
 ```
-in the terminal. Note: You need to be in the same directory as the file helloWorld.py to execute it successfully.
+Note: You need to be in the same directory as the file helloWorld.py to execute it successfully.
+
 10. After you finished, close the codespace again and stop it.
 
-## 🟢 Section II (TBD): (Optional for DHBW Students) Working on a local computer in one of the pc labs
+## 🟢 Section II (To be done): (Optional for DHBW Students) Working on a local computer in one of the pc labs
 
 1. Login on one of the windows pc available in the used pc labs with your account and password.
 
@@ -44,6 +48,7 @@ or under macOS/Linux:
 python3 --version
 ```
 **Important**: Make sure to check the box "Add Python to PATH" during the installation process or add it manually afterwards.
+
 2. Download and install [Visual Studio Code](https://code.visualstudio.com/download).
 3. Verify the successful installation by opening VS Code e.g. by typing `code` in the terminal.
 4. Open the Extensions view of Visual Studio Code by pressing `Ctrl + Shift + X` and search for Python. Install the [Python extension](https://marketplace.visualstudio.com/items?itemName=ms-python.python) in Visual Studio Code.
@@ -54,6 +59,10 @@ python3 --version
 ``` bash
 python helloWorld.py
 ```
+Note: You need to be in the same directory as the file helloWorld.py to execute it successfully.
+
+Note: You might be prompted to select the Python interpreter in VS Code. Choose the one you installed in step 1.
+
 6. For the upcoming exercises, download and install [Git](https://git-scm.com/install/). Set VS Code as default editor and "main" as default branch name.
 
 ## 🟢 Section IV: Working in the terminal
@@ -148,70 +157,24 @@ You can also use Codesspaces for these exercises starting with point 3.
 
 ## 🟢 Section X: Hello World!
 
-Now, let's put everything of the above sections together and create your first running C-Program.
-Note: The steps below can be performed on your local machine (after following section II) or using GitHub Codespaces (after following section VIII).
-However, in the best case you tried both environments to build the program and run it.
+Now, let's put everything of the above sections together and create your first running Python program.
+
+Note: The steps below can be performed on your local machine or using GitHub Codespaces.
+However, in the best case you tried both environments to know how to handle them.
 
 1. If not yet done, clone the forked repository [study-code](https://github.com/christian-braunagel/study-code).
    * Note I: If you use a local machine, make sure you configured SSH for your GitHub account.
    * Note II: If you use GitHub codespaces, cloning is not neccessary because it is done automatically.
 2. Create a new branch with a name of your choice.
-3. Use the terminal and navigate into /courses/coding-in-C/Lab_1/ and create a new folder called "mySolution".
+3. Use the terminal and navigate into /courses/coding-in-Python/Lab_01/ and create a new folder called "mySolution".
    * Note I: If you use a local machine, use the Git Bash to perform these and following steps.
 4. Navigate into "mySolution" and open VSCode with ``` code . ```
-5. Create a new file called "helloWorld.c" and write a short Hello World C-program.
-6. Now it is time to build! We will try out several ways to do that.
-
-## 🟢 Section XI: Building C files
-
-There are different ways on how to build/trigger the build process. Follow the tutorials below, to get familiar with all of them.
-The steps follow directly after section X but can also be used to build other c-programs.
-
-### A: Using the terminal to build and run (for Codespaces and your personal machine with gcc)
-1. Either open a terminal (if not yet open) within VSCode (menu "Terminal" > "New Terminal") or switch back to the Git Bash terminal you used in the previous steps.
-   * Note I: If you use a local machine and want to use a terminal within VSCode, make sure that the terminal is also a Git Bash. You can verify and change this on the right upper corner of the terminal view in VSCode.
-   * Note II: If you use GitHub codespaces, you keep using the VSCode terminal from the start.
-2. Enter the following command to build the program:
+5. Create a new file called "helloWorld.py" and write a short Hello World Python-program.
+6. Now run it with one of the following options:
+- Press `Ctrl + F5` or use the menu `Run > Run Without Debugging`.
+- Press the green play button in the upper right corner of VS Code.
+- Run the file in the terminal with the command:
 ``` bash
-gcc helloWorld.c -o helloWorld
+python helloWorld.py
 ```
-3. Explanation of the command:
-   * gcc: The command to execute the compiler
-   * helloWorld.c: The c-file you want to compile
-   * -o <name>: Define the name of the created output file (otherwise it will be named a.exe or something similar)
-4. If the command runs successfully, it creates an executable file with the chosen name stored in your folder.
-5. To run the program, you write the following command in your terminal:
-``` bash
-./helloWorld
-```
-6. It should print out the words "Hello World" (or whatever you coded into your c-file) on your terminal.
 
-### B: Using VSCode to build and run (for Codespaces and your personal machine with gcc)
-1. Open your file "helloWorld.c" in VSCode and press F5 (or use the menue ```Run > Start Debugging``` or ```Run > Run without Debugging```).
-
-![Image of the icon in VSCode](https://github.com/christian-braunagel/study-code/blob/main/courses/coding-in-C/Lab_01/runCFileInVSCode.png)
-
-2. A drop down window on the top of VSCode might occur, asking to select the debug configuration. If so, select the C/C++: gcc.exe
-
-   ![Image of compiler selection drop down menu in VSCode](https://github.com/christian-braunagel/study-code/blob/main/courses/coding-in-C/Lab_01/selectCompiler.png)
-
-3. Give it some seconds.
-4. If everything works, it should print out the words "Hello World" (or whatever you coded into your c-file) on your terminal.
-5. In case you get some errors of unknown paths/compiler usage or if there are some red, curly lines below ``` #include <stdio.h> ```, you might need to set the correct compiler configuration.
-   * In VSCode, press Control+Shift+P and type C/C++: Edit Configurations (UI) and hit enter.
-   * Under "compiler path" verify or change the path to the correct location of gcc. On Windows most likely: C:/msys64/ucrt64/bin/gcc.exe
-   * Under "IntelliSense mode", select the fitting platform-compiler-architecture. On Windows that would be: Windows-gcc-x64
-   * Then try again to build it.
-   * If it still does not work, check if gcc --version is available in the terminal. If not, you might need to add gcc to your path variable or install it first (see section II).
-
-### C: Using VSCode to build and run (on a local computer in one of the Windows pc labs at DHBW FN)
-1. Open the terminal ```Visual Studio Developer Command Prompt```, navigate to your code folder and open Visual Studion Code with ```code .```.
-2. Open your file "helloWorld.c" in VSCode and press F5 (or use the menue ```Run > Start Debugging``` or ```Run > Run without Debugging```).
-
-![Image of the icon in VSCode](https://github.com/christian-braunagel/study-code/blob/main/courses/coding-in-C/Lab_01/runCFileInVSCode.png)
-
-3. Note: A drop down window on the top of VSCode might occur, asking to select the debug configuration. If so, select the C/C++: cl.exe
-
-   ![Image of compiler selection drop down menu in VSCode](https://github.com/christian-braunagel/study-code/blob/main/courses/coding-in-C/Lab_01/selectCompilerCLang.png)
-4. Give it some seconds.
-5. If everything works, it should print out the words "Hello World" (or whatever you coded into your c-file) on your terminal.
