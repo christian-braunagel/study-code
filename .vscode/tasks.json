@@ -3,7 +3,7 @@
     "tasks": [
         {
             "label": "build (c)",
-            "type": "shell",
+            "type": "process",
             "command": "cc",
             "args": [
                 "-g",
