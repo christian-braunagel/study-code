@@ -41,7 +41,19 @@ int main(void) {
 - *pp
 - **pp
 
-## 🟡 Section II: Command-Line Arguments
+## 🟢 Section II: String Manipulation with Pointers
+
+Write a short program following these steps:
+1. Creates a string with the content: "Curly bird catches the worm".
+2. Create a pointer to this string.
+3. Print out both contents. What did you notice? What two things do they both have in common?
+4. Use the pointer and change the first two letters to 'E' and 'a'. What is this syntax called?
+5. Write a function that takes a string as input.
+6. The function should change the second letter of the string to 'c'.
+7. Call the function with a string literal "AAtions speak louder than words" directly as parameter. What happens and why?
+8. Resolve the issue from point 7.
+
+## 🟡 Section III: Command-Line Arguments
 
 Write a C program called `args` that:
 
@@ -80,7 +92,7 @@ The program then prints the index, address, content, and length of each argument
 - Do not use global variables
 - Use standard C library functions only
 
-## 🔴 Section III: 1D Particle Simulation with Pointers
+## 🔴 Section IV: 1D Particle Simulation with Pointers
 
 ### Introduction
 In this exercise, you will simulate a simple 1D particle system using pointers in C.  
