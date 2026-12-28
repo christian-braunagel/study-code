@@ -1,6 +1,6 @@
 # Lab 3: Operators and if-Statements in Python
 
-This first Lab has the goal to get you started and help you to get more confidence in using the various tools needed to develop great Python code.
+This Lab provides a set of exercises to practice the use of operators and if-statements in Python. You will learn how to manipulate bits, use logical operators, and implement conditional statements to solve problems.
 
 All the following sections of this lab are based on the following levels of dificulty:
 
