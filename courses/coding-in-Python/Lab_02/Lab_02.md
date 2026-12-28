@@ -1,6 +1,6 @@
-# Lab 2: Basic Python Programming
+# Lab 2: Printing and Formatting in Python
 
-This first Lab has the goal to get you started and help you to get more confidence in using the various tools needed to develop great Python code.
+This Lab focuses on the basics of printing and formatting output in Python. You will practice how to use the `print()` function, format strings using f-strings, and create a simple text-based dashboard.
 
 All the following sections of this lab are based on the following levels of dificulty:
 
