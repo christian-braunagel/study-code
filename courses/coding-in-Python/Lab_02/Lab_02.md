@@ -47,3 +47,22 @@ Remaining range [ly]        | 1245.783
 ```
 
 Choose appropriate variable names and data types. You are free to choose your own example values.
+
+## 🟢 Section II: USS Enterprise Extended Status Dashboard
+
+As a software developer aboard the USS Enterprise NCC-1701-D, you are tasked with extending the existing status dashboard to support user input.
+
+Modify your existing program so that the following values can be entered by the user:
+
+- Ship class
+- Number of crew members
+- Remaining range in light-years
+
+### Requirements
+
+- Use the `input()` function with meaningful prompts to request the values from the user.
+- Convert the user input to the appropriate data types where necessary.
+- Display the entered values together with the remaining information in the existing formatted dashboard.
+- Keep the remaining variables and their values unchanged.
+
+Assume that the user always provides valid input. Input validation and exception handling are not required.
