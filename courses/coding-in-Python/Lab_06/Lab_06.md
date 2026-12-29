@@ -1,6 +1,6 @@
 # Lab 6: Lists
 
-In this lab, you will develop a Python program that calculates the geometric and physical properties of a solid cylindrical component. You will implement your own functions, use the Python standard library, and organize your program into separate modules.
+This lab focuses on the use of lists in Python. You will learn how to create, manipulate, and process lists through a series of coding tasks.
 
 All the following sections of this lab are based on the following levels of dificulty:
 
